@@ -7,10 +7,10 @@ WORKDIR /app
 
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \
-    && groupadd --system --gid 10001 screentime \
-    && useradd --system --uid 10001 --gid screentime --home-dir /app screentime \
+    && groupadd --system --gid 10001 ekrantempo \
+    && useradd --system --uid 10001 --gid ekrantempo --home-dir /app ekrantempo \
     && mkdir -p /app/data \
-    && chown screentime:screentime /app/data
+    && chown ekrantempo:ekrantempo /app/data
 
 # Copy only application files: never copy .env, local databases, or backups.
 COPY app.py models.py openchore_client.py home_assistant_client.py worker.py ./

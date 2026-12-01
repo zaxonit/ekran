@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
 
+.brand-mark img { display: block; width: 100%; height: 100%; }
+
 .timer-ring { background: conic-gradient(var(--ring-color, #10b981) var(--progress), #e2e8f0 0) !important; }
 .timer-digits { font-size: clamp(2.4rem, 5vw, 3.2rem) !important; }
 

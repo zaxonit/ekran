@@ -1,10 +1,23 @@
 """SQLite persistence and authoritative screen-time accounting."""
 import json
+import os
 import sqlite3
 from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from werkzeug.security import generate_password_hash
+
+
+def default_database_path(data_dir='/app/data'):
+    """Use an explicitly configured path, otherwise preserve existing installations."""
+    configured = os.getenv('DATABASE_PATH')
+    if configured is not None:
+        return configured
+    directory = Path(data_dir)
+    current = directory / 'ekrantempo.db'
+    legacy = directory / 'screentime.db'
+    return str(legacy if legacy.exists() and not current.exists() else current)
 
 
 def connect(path):

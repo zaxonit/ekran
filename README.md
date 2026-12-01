@@ -1,4 +1,4 @@
-# ScreenTime
+# EkranTempo
 
 A Flask application for family screen-time allowances. The server keeps authoritative timers in SQLite; children unlock their profiles with a PIN, and parents manage allowances, rewards and settings in the admin interface. The default profiles are Gabriela and Hanna.
 
@@ -31,9 +31,18 @@ Prerequisites: Docker with the Compose plugin, and network access to OpenChore f
 
    Open `http://HOST:5055/` from a trusted device and use `/admin/login` for administration. `HOST` is the Docker host's reachable address, not `localhost` on another device. Compose publishes the host `PORT` (default `5055`) to container port `5055`; it normally binds all host interfaces, so restrict access with a firewall or an HTTPS reverse proxy. Compose reads `.env` for interpolation; an exported shell `PORT` can override it.
 
-Compose runs Gunicorn in `screentime` and `python worker.py` in a separate `worker` process from the same image, with the same `.env` and `./data` mount. The database defaults to `/app/data/screentime.db`. The web app initializes and migrates it; `depends_on` starts the web container first but does not wait for readiness, so the worker keeps polling until the database is ready. Both processes must use the same `DATABASE_PATH` and the same writable, persistent database and journal directory. Use local storage with reliable SQLite locking, not separate files or an unsuitable network filesystem. SQLite connections enable foreign keys and use a 15-second busy timeout; writes are serialized.
+Compose runs Gunicorn in `ekrantempo` and `python worker.py` in a separate `worker` process from the same `ekrantempo:local` image, with the same `.env` and `./data` mount. When `DATABASE_PATH` is unset, the database defaults to `/app/data/ekrantempo.db`; if that file is absent and the legacy `/app/data/screentime.db` exists, the legacy database is selected automatically. If both files exist, `/app/data/ekrantempo.db` wins, regardless of modification time. Setting `DATABASE_PATH` overrides this selection. The web app initializes and migrates the selected database; `depends_on` starts the web container first but does not wait for readiness, so the worker keeps polling until the database is ready. Both processes must use the same `DATABASE_PATH` and the same writable, persistent database and journal directory. Use local storage with reliable SQLite locking, not separate files or an unsuitable network filesystem. SQLite connections enable foreign keys and use a 15-second busy timeout; writes are serialized.
 
-The `./docs:/app/docs` bind mount overrides the image's bundled documentation. To update, pull changes and repeat `docker compose up -d --build`; do not delete `data`. To back up, stop **both** services and securely copy the entire data directory, including any SQLite journal files; test restoration before relying on a backup. Backups contain sensitive data.
+The `./docs:/app/docs` bind mount overrides the image's bundled documentation. To back up, stop **both** services and securely copy the entire data directory, including any SQLite journal files; test restoration before relying on a backup. Backups contain sensitive data.
+
+When upgrading from the old `screentime` Compose service, stop both the old web service and worker using the old Compose configuration before updating, and back up the data directory as above. If the configuration has already been updated, explicitly stop the old web container as well as the worker before backing up. The service rename can leave the old web container as an orphan, potentially still running against the same database or occupying the port. After the backup and updating the configuration, remove the stopped old service and other Compose orphans before starting the new services:
+
+```sh
+docker compose down --remove-orphans
+docker compose up -d --build
+```
+
+Do not delete `data`: it is a host bind mount and this command does not remove it. The existing legacy database remains in place and is selected automatically when the new database file is absent. If both database files exist, check which contains the intended data before deployment; use `DATABASE_PATH` to select explicitly if needed. For later updates, back up as above and repeat `docker compose up -d --build`.
 
 ## Configuration and persistence
 
@@ -51,7 +60,7 @@ The `./docs:/app/docs` bind mount overrides the image's bundled documentation. T
 | `HA_ENABLED` | `false` | Initial Home Assistant TV-off setting; only `true` enables it. |
 | `COOKIE_SECURE` | `false` | Set to `true` when the browser accesses the app over HTTPS only. |
 | `PORT` | `5055` | Compose host port; also the standalone Flask development server port. Gunicorn always listens on container port 5055. |
-| `DATABASE_PATH` | `/app/data/screentime.db` | Optional SQLite path; if changed in Docker, ensure the new path is persistent and writable. |
+| `DATABASE_PATH` | `/app/data/ekrantempo.db`, or existing legacy `/app/data/screentime.db` if the new file is absent | Overrides automatic SQLite path selection; in Docker, ensure the chosen path is persistent and writable. |
 
 Credentials are **seeds**, used only when the corresponding admin or child table has no records. Existing installations do not need the original seed credentials to start; changing environment credentials later does not change existing accounts or PINs. The admin interface can change child PINs; it does not offer an admin-password editor. Setting defaults, including HA settings introduced on upgrade, are inserted only when each individual setting is missing: subsequent admin edits persist in SQLite and environment changes do not overwrite them. Configure existing HA values in Admin; leaving its token field blank retains the saved token. `SECRET_KEY` and `COOKIE_SECURE`, by contrast, are read at startup. Even with an existing database, startup validates the environment's `TZ` and `RESET_TIME`, so keep those values valid.
 

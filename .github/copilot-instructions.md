@@ -1,4 +1,4 @@
-# ScreenTime project notes
+# EkranTempo project notes
 
 - Flask app factory is `app:create_app()` in `app.py`; SQLite accounting and event logs are in `models.py`; OpenChore HTTP access is in `openchore_client.py`; `worker.py` and `home_assistant_client.py` implement optional HA TV shutdown.
 - The server owns timer state. Settle elapsed time and reset boundaries through `models.advance()` inside a write transaction. Requests and the 1.5-second worker poll settle lazily; do not promise deadline delivery.
@@ -6,4 +6,4 @@
 - The worker claims or skips TV expiry transactionally, then sends at most one HA turn-off POST outside the transaction. It skips stale (>15 seconds), shared active TV, newer session, changed settings, disabled or invalid configuration; failures and claimed requests are not retried. Avoid claiming guaranteed shutdown, including across outages or races after claim.
 - Admin and child credentials and individual setting defaults seed the database; existing database values persist. Protect the SQLite file, backups, environment, and plaintext OpenChore and HA tokens. Mock OpenChore is independent of HA.
 - Keep session authorization and CSRF checks on state-changing routes. Do not spend OpenChore points; reward claims are idempotent and matched by reward name.
-- Deployment uses Gunicorn on container port 5055 and a separate worker process with the same environment and persistent `/app/data` SQLite mount. The web app initializes/migrates the database; the worker waits/retries until it is ready. Keep both HA integration documents identical and accurate.
+- Deployment uses the `ekrantempo` Gunicorn service on container port 5055 and a separate worker process with the same environment and persistent `/app/data` SQLite mount. The default database is `/app/data/ekrantempo.db`; if absent, an existing `/app/data/screentime.db` is selected, while the new path wins if both exist and `DATABASE_PATH` overrides selection. The web app initializes/migrates the database; the worker waits/retries until it is ready. Keep both HA integration documents identical and accurate.

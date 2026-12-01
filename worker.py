@@ -1,6 +1,5 @@
 """Independent expiry worker. Run against the same initialized SQLite database as the app."""
 import logging
-import os
 import time
 from contextlib import closing
 from pathlib import Path
@@ -11,7 +10,7 @@ import models
 from home_assistant_client import turn_off, valid_entity_id, valid_token, valid_url
 
 
-logger = logging.getLogger('screentime.worker')
+logger = logging.getLogger('ekrantempo.worker')
 POLL_SECONDS = 1.5
 MAX_EXPIRY_AGE = 15
 
@@ -100,7 +99,7 @@ def run_pass(db):
 def main():
     load_dotenv()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
-    path = os.getenv('DATABASE_PATH', '/app/data/screentime.db')
+    path = models.default_database_path()
     logger.info('TV expiry worker started')
     while True:
         try:

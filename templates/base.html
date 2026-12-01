@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{% block title %}A little more balance{% endblock %} · ScreenTime</title>
+  <title>{% block title %}A little more balance{% endblock %} · EkranTempo</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='ekrantempo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
   {% block head %}{% endblock %}
@@ -14,9 +15,9 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/" aria-label="ScreenTime home">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="6" fill="currentColor"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M25.2 6.8l-2.1 2.1M8.9 23.1l-2.1 2.1" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
-        <span>ScreenTime<span class="brand-dot">.</span></span>
+      <a class="brand" href="/" aria-label="EkranTempo home">
+        <span class="brand-mark"><img src="{{ url_for('static', filename='ekrantempo.svg') }}" alt="" width="37" height="37"></span>
+        <span>EkranTempo<span class="brand-dot">.</span></span>
       </a>
       <nav class="main-nav" aria-label="Main navigation">
         <a href="/" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>

@@ -1,4 +1,4 @@
-"""ScreenTime: server-rendered, server-authoritative family timers."""
+"""EkranTempo: server-rendered, server-authoritative family timers."""
 import os
 import re
 import secrets
@@ -25,7 +25,7 @@ def create_app(test_config=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.getenv('SECRET_KEY', ''),
-        DATABASE=os.getenv('DATABASE_PATH', '/app/data/screentime.db'),
+        DATABASE=models.default_database_path(),
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
         SESSION_COOKIE_SECURE=os.getenv('COOKIE_SECURE', 'false').lower() == 'true',
         MAX_CONTENT_LENGTH=64 * 1024,
@@ -47,7 +47,7 @@ def create_app(test_config=None):
                    'ha_revision': '0', 'ha_updated_at': '0'}
     app.config['SETTING_DEFAULTS'] = {**ha_defaults, **app.config['SETTING_DEFAULTS']}
     if not app.config['SECRET_KEY']:
-        raise RuntimeError('Set SECRET_KEY in .env before starting ScreenTime.')
+        raise RuntimeError('Set SECRET_KEY in .env before starting EkranTempo.')
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     with closing(models.connect(app.config['DATABASE'])) as db:
         # Existing installations do not need the original seed secrets to start.

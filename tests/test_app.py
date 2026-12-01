@@ -94,6 +94,8 @@ class AppTests(unittest.TestCase):
     def test_startup_seeds_headers_and_existing_database(self):
         response = self.child.get('/')
         self.assertEqual(response.status_code, 200)
+        self.assertIn(b'EkranTempo', response.data)
+        self.assertNotIn(b'ScreenTime', response.data)
         self.assertIn(b'First', response.data)
         self.assertEqual(response.headers['X-Frame-Options'], 'DENY')
         self.assertEqual(response.headers['X-Content-Type-Options'], 'nosniff')
@@ -108,6 +110,19 @@ class AppTests(unittest.TestCase):
         self.assertEqual(restarted.test_client().get('/').status_code, 200)
         self.assertEqual(self.rows("SELECT value FROM settings WHERE key='timezone'")[0]['value'], 'Europe/London')
         self.assertEqual([r['name'] for r in self.rows('SELECT name FROM children ORDER BY id')], ['First', 'Second'])
+
+    def test_default_database_path_preserves_legacy_installations(self):
+        root = Path(self.tmp.name)
+        current = root / 'ekrantempo.db'
+        legacy = root / 'screentime.db'
+        with patch.dict('os.environ', {}, clear=True):
+            self.assertEqual(models.default_database_path(root), str(current))
+            legacy.touch()
+            self.assertEqual(models.default_database_path(root), str(legacy))
+            current.touch()
+            self.assertEqual(models.default_database_path(root), str(current))
+        with patch.dict('os.environ', {'DATABASE_PATH': '/custom/family.db'}):
+            self.assertEqual(models.default_database_path(root), '/custom/family.db')
 
     def test_startup_rejects_missing_secret_and_invalid_initial_configuration(self):
         cases = [

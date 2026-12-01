@@ -1,7 +1,7 @@
 services:
-  screentime:
+  ekrantempo:
     build: .
-    image: screentime:local
+    image: ekrantempo:local
     restart: unless-stopped
     env_file:
       - .env
@@ -12,12 +12,12 @@ services:
       - ./docs:/app/docs:Z
 
   worker:
-    image: screentime:local
+    image: ekrantempo:local
     restart: unless-stopped
     env_file:
       - .env
     command: ["python", "worker.py"]
     depends_on:
-      - screentime
+      - ekrantempo
     volumes:
       - ./data:/app/data:z
