@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ child.name }}’s time{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/timer.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="child-page" data-timer data-child-id="{{ child.id }}">
+  <script type="application/json" id="initial-status">{{ status | tojson }}</script>
+  <a href="/" class="back-link"><span aria-hidden="true">←</span> All profiles</a>
+  <div class="child-intro"><div><div class="eyebrow muted-eyebrow">YOUR LITTLE CORNER</div><h1>Hey, {{ child.name }} <span class="wave" aria-hidden="true">✳</span></h1><p>Let’s make today a good one.</p></div><div class="avatar avatar-large" aria-hidden="true">{{ child.name[:1] | upper }}</div></div>
+  <div class="timer-layout">
+    <section class="timer-card" aria-labelledby="timer-heading">
+      <div class="card-label"><span id="timer-heading">YOUR SCREEN TIME</span><span class="status-pill" data-state>Connecting</span></div>
+      <div class="timer-visual"><div class="timer-ring" data-ring><div class="timer-inner"><span class="timer-kicker">TIME LEFT TODAY</span><strong class="timer-digits" data-remaining>--:--</strong><span class="timer-caption" data-caption>Checking your time…</span></div></div><span class="timer-spark" aria-hidden="true">✳</span></div>
+      <p class="timer-note" data-timer-note>Time is synced with your family’s timer.</p>
+      <fieldset class="screen-choice" data-screen-choice disabled aria-describedby="screen-choice-status">
+        <legend>Choose your screen before starting</legend>
+        <div class="screen-options">
+          <label class="screen-option"><input type="radio" name="screen" value="tv"><span><strong>TV</strong><small>The TV may turn off when time runs out.</small></span></label>
+          <label class="screen-option"><input type="radio" name="screen" value="ipad"><span><strong>iPad</strong><small>Time is tracked only; the iPad won’t turn off.</small></span></label>
+        </div>
+        <p class="screen-choice-status" id="screen-choice-status" data-screen-status role="status">Choose TV or iPad each time you start or resume.</p>
+      </fieldset>
+      <div class="timer-actions"><button type="button" class="button button-dark" data-action="start" disabled><span aria-hidden="true">▶</span> Start time</button><button type="button" class="button button-outline" data-action="pause" disabled><span aria-hidden="true">Ⅱ</span> Pause</button></div>
+      <p class="sync-message" data-sync role="status" aria-live="polite">Connecting to your timer…</p>
+      <noscript><p class="flash flash-error">JavaScript is required to sync and control your timer.</p></noscript>
+    </section>
+    <div class="child-side">
+      <section class="reward-card"><div class="reward-icon" aria-hidden="true">✦</div><div class="eyebrow">A LITTLE SOMETHING EXTRA</div><h2>Good work<br>deserves a little <em>more.</em></h2><p>Finished a chore? Check for rewards to see if you’ve earned extra screen time.</p><button type="button" class="button button-light button-full" data-rewards>Check for rewards <span aria-hidden="true">↗</span></button><p class="reward-message" data-reward-message role="status" aria-live="polite"></p></section>
+      <aside class="offline-card"><span aria-hidden="true">☀</span><div><strong>Take a little break</strong><p>There’s a whole world of fun waiting away from the screen, too.</p></div></aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

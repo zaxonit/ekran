@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Parent sign in{% endblock %}
+{% block content %}
+<div class="login-wrap"><a href="/" class="back-link"><span aria-hidden="true">←</span> Back home</a><section class="login-card"><div class="login-icon" aria-hidden="true">✳</div><div class="eyebrow muted-eyebrow">JUST FOR GROWN-UPS</div><h1>Welcome back.</h1><p>Sign in to manage your family’s screen time and settings.</p><form action="/admin/login" method="post" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div><button class="button button-dark button-full" type="submit">Sign in <span aria-hidden="true">→</span></button></form></section><p class="login-footnote">A little balance starts here <span aria-hidden="true">✦</span></p></div>
+{% endblock %}

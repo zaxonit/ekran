@@ -1,0 +1,23 @@
+services:
+  screentime:
+    build: .
+    image: screentime:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-5055}:5055"
+    volumes:
+      - ./data:/app/data:z
+      - ./docs:/app/docs:Z
+
+  worker:
+    image: screentime:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    command: ["python", "worker.py"]
+    depends_on:
+      - screentime
+    volumes:
+      - ./data:/app/data:z
